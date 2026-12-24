@@ -445,7 +445,9 @@ function pinoox_load_composer_helper(): void
 
 function pinoox_check_runtime_requirements(): void
 {
-    if (!pinoox_php_version_ok()) {
+    // Fast-path: avoid reading & JSON-decoding composer.json files on every HTTP request
+    // when PHP already satisfies the baseline minimum (>= 8.2.0).
+    if (\PHP_VERSION_ID < 80200 && !pinoox_php_version_ok()) {
         pinoox_load_requirement_renderer();
         pinoox_render_php_requirement_error();
         exit(1);

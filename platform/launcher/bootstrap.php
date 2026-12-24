@@ -19,6 +19,9 @@ use Pinoox\Portal\App\AppProvider;
 
 define('PINOOX_START', microtime(true));
 
+// Define lightweight env() before vendor/autoload.php so config files do not trigger
+// Illuminate\Support\Env -> vlucas/phpdotenv's 12-file RepositoryBuilder stack.
+require_once PINOOX_CORE_PATH . 'functions/env.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -40,7 +43,7 @@ if ($loader instanceof Composer\Autoload\ClassLoader) {
 
 \Pinoox\Component\Helpers\EnvBootstrap::load(PINOOX_BASE_PATH);
 
-\Pinoox\Component\Storage\StorageSetup::ensure();
+\Pinoox\Component\Storage\StorageSetup::ensureIfNeeded();
 \Pinoox\Support\SystemConfig::ensureProjectConfigFiles();
 
 AppProvider::boot();
