@@ -1,6 +1,33 @@
 # Release Notes
 
-## [Unreleased](https://github.com/pinoox/pinoox/compare/3.4.0...master)
+## [Unreleased](https://github.com/pinoox/pinoox/compare/v3.5.0...master)
+
+## [v3.5.0 (2026-12-24)](https://github.com/pinoox/pinoox/releases/tag/v3.5.0)
+
+## Added
+
+- Add log rotation and high-traffic optimization environment options (`LOG_ROTATION_MODE`, `LOG_MAX_SIZE`, `LOG_LEVEL`, etc.) to `.env.example`.
+- Add `.pinoox/` runtime directory to `.gitignore` for the local development server registry.
+
+## Changed
+
+- Fast-path the platform launcher (`platform/launcher/bootstrap.php`, `requirements.php`, `core-autoload.php`):
+  - Preload Pincore's lightweight native `env()` before Composer autoload so early config reads skip `vlucas/phpdotenv`'s repository builder.
+  - Replace per-request directory setup with `StorageSetup::ensureIfNeeded()` (sentinel-guarded, zero filesystem writes on warm requests).
+  - Run `requirements.php` via a single compiled fast-path check and restrict `core-autoload.php` classmap remapping strictly to `vendor/pinoox/pincore/` entries so companion packages (such as `pinoox/devdb`) are never misrouted.
+- Delegate Manager app preview execution directly to Pincore's `SubApp` runner.
+- Bump the kernel constraint to **`pinoox/pincore` ^3.15** (bringing full core boot, Portal, Pinker, Twig, and routing optimizations plus multi-app DX improvements).
+
+## Fixed
+
+- Fix installer `connectionName` parameter nullability for PHP 8.4 compatibility.
+- Bump `postcss` in `apps/com_pinoox_installer/theme/magic`.
+
+## Notes
+
+- Platform distribution **3.5.0** (`platform/pinoox.config.php`, `version_code: 57`). Kernel ships via **`pinoox/pincore` ^3.15**.
+- Production deploy tool: **`pinoox/pinroll` ^1.1**.
+- Optional dev tools: `pinoox/pinx-inspector` ^1.3, `pinoox/devdb` ^1.4.
 
 ## [v3.4.0 (2026-08-21)](https://github.com/pinoox/pinoox/releases/tag/3.4.0)
 

@@ -13,35 +13,26 @@ function pinoox_register_core_autoload(\Composer\Autoload\ClassLoader $loader, s
         return;
     }
 
-    $overrideMap = [];
-    foreach ($loader->getClassMap() as $class => $path) {
-        if (!str_starts_with($class, 'Pinoox\\')) {
-            continue;
+    $classMap = $loader->getClassMap();
+    if ($classMap !== []) {
+        $overrideMap = [];
+        foreach ($classMap as $class => $path) {
+            if (!str_starts_with($class, 'Pinoox\\')) {
+                continue;
+            }
+
+            $normalizedPath = str_replace('\\', '/', $path);
+            if (!str_starts_with($normalizedPath, $vendorCore)) {
+                continue;
+            }
+
+            $overrideMap[$class] = $corePath . substr($normalizedPath, strlen($vendorCore));
         }
 
-        $relative = str_replace('\\', '/', substr($class, 7)) . '.php';
-        $localFile = $corePath . $relative;
-
-        if (is_file($localFile)) {
-            $overrideMap[$class] = $localFile;
+        if ($overrideMap !== []) {
+            $loader->addClassMap($overrideMap);
         }
-    }
-
-    if ($overrideMap !== []) {
-        $loader->addClassMap($overrideMap);
     }
 
     $loader->addPsr4('Pinoox\\', $corePath, true);
-
-    spl_autoload_register(static function (string $class) use ($corePath): void {
-        if (!str_starts_with($class, 'Pinoox\\')) {
-            return;
-        }
-
-        $file = $corePath . str_replace('\\', '/', substr($class, 7)) . '.php';
-
-        if (is_file($file)) {
-            require $file;
-        }
-    }, true, true);
 }

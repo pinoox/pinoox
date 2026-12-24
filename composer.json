@@ -17,7 +17,7 @@
   ],
   "require": {
     "php": "^8.2",
-    "pinoox/pincore": "^3.8",
+    "pinoox/pincore": "^3.15",
     "pinoox/pinroll": "^1.1"
   },
   "autoload": {
